@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Local log files
+*.log
+logs/
+
+# Build and dependency files (if added in the future)
+node_modules/
+dist/
+build/
+.npm/
+package-lock.json

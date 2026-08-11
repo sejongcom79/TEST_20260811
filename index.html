@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스마트 교육 출석 & 설문 관리 시스템</title>
+  <meta name="description" content="교육생들의 일일 출석체크 및 피드백 설문 수집을 위한 스마트 관리 플랫폼">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Mesh Background Animation -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- SVG Gradients -->
+  <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+    <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+  </svg>
+
+  <!-- Global Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" id="header-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+          <path d="M22 12c.34-.18.66-.41.94-.68L12 17.5 1.06 11.32c.28.27.6.5.94.68L12 17.5l10-5.5z" opacity="0.3"/>
+          <path d="M12 21.5L2 16v-2.5l10 5.5 10-5.5V16l-10 5.5z" opacity="0.5"/>
+        </svg>
+        <span>EduManager</span>
+      </div>
+      <div class="user-profile-menu">
+        <div class="profile-info" id="profile-info-display" style="display: none;">
+          <div class="profile-name" id="user-display-name">교육생</div>
+          <div class="profile-id" id="user-display-id">ID: 990101</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-header-action">로그인</button>
+        <button class="btn btn-primary btn-sm" id="btn-admin-mode">관리자 모드</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Router -->
+  <main>
+    
+    <!-- 1. LANDING VIEW -->
+    <section id="view-landing" class="view-section active">
+      <div class="glass-panel landing-card">
+        <h1 class="gradient-text">스마트 교육 관리 시스템</h1>
+        <p>본 교육 과정에 오신 것을 환영합니다.<br>교육 참여를 위해 로그인 후 출석체크 및 설문조사를 완료해주세요.</p>
+        <div class="landing-buttons">
+          <button class="btn btn-primary" id="btn-landing-login">
+            <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M10 17v-4H3v-2h7V7l5 5-5 5zm10 2H11v-2h9V5h-9V3h9c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2z"/></svg>
+            교육생 로그인
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STUDENT PORTAL VIEW -->
+    <section id="view-student" class="view-section">
+      <div class="main-container">
+        
+        <!-- Left: Attendance Widget -->
+        <aside class="glass-panel attendance-status-card">
+          <h2 class="gradient-text">오늘의 출석</h2>
+          <div class="clock-display" id="live-clock">15:04:06</div>
+          
+          <div class="status-badge absent" id="attendance-status-badge">
+            <span class="status-dot" style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block"></span>
+            <span id="attendance-status-text">출석 전</span>
+          </div>
+
+          <button class="btn btn-emerald" id="btn-check-in" style="width: 100%;">
+            <svg style="width:20px;height:20px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            출석체크 하기
+          </button>
+
+          <button class="btn btn-secondary btn-sm" id="btn-change-password-trigger" style="margin-top: 1rem; width: 100%;">
+            비밀번호 변경
+          </button>
+
+          <!-- Attendance history -->
+          <div class="att-history-list">
+            <h4>최근 출석 이력</h4>
+            <div id="attendance-history-container">
+              <!-- Dynamically populated -->
+              <div class="text-muted" style="font-size:0.85rem">최근 출석 기록이 없습니다.</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: Survey Module -->
+        <article class="glass-panel survey-card" id="survey-module-container">
+          <div class="survey-header">
+            <h2 class="gradient-text">오늘의 피드백 설문</h2>
+            <p>오늘의 강의 내용에 대한 솔직한 피드백을 들려주세요. 시스템 개선에 활용됩니다.</p>
+          </div>
+
+          <!-- Active Survey Form -->
+          <form id="form-student-survey" style="display: block;">
+            
+            <!-- Question 1: Satisfaction -->
+            <div class="survey-question">
+              <h4>1. 오늘 교육 과정에 전반적으로 만족하시나요?</h4>
+              <div class="rating-scale">
+                <div class="rating-item">
+                  <input type="radio" name="q-satisfaction" id="sat-1" value="1" required>
+                  <label for="sat-1">
+                    <span class="num">1</span>
+                    <span class="text">매우 불만</span>
+                  </label>
+                </div>
+                <div class="rating-item">
+                  <input type="radio" name="q-satisfaction" id="sat-2" value="2">
+                  <label for="sat-2">
+                    <span class="num">2</span>
+                    <span class="text">불만</span>
+                  </label>
+                </div>
+                <div class="rating-item">
+                  <input type="radio" name="q-satisfaction" id="sat-3" value="3">
+                  <label for="sat-3">
+                    <span class="num">3</span>
+                    <span class="text">보통</span>
+                  </label>
+                </div>
+                <div class="rating-item">
+                  <input type="radio" name="q-satisfaction" id="sat-4" value="4">
+                  <label for="sat-4">
+                    <span class="num">4</span>
+                    <span class="text">만족</span>
+                  </label>
+                </div>
+                <div class="rating-item">
+                  <input type="radio" name="q-satisfaction" id="sat-5" value="5">
+                  <label for="sat-5">
+                    <span class="num">5</span>
+                    <span class="text">매우 만족</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 2: Difficulty -->
+            <div class="survey-question">
+              <h4>2. 오늘 진행된 수업의 난이도는 어떠셨나요?</h4>
+              <div class="radio-list">
+                <div class="radio-item">
+                  <input type="radio" name="q-difficulty" id="diff-1" value="매우 쉬움" required>
+                  <label for="diff-1">매우 쉬움 (이해가 매우 수월했습니다.)</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" name="q-difficulty" id="diff-2" value="보통">
+                  <label for="diff-2">보통 (일부 어려운 부분이 있었으나 적절했습니다.)</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" name="q-difficulty" id="diff-3" value="매우 어려움">
+                  <label for="diff-3">매우 어려움 (내용이 너무 어려워 진도 조절이 필요합니다.)</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 3: Helpful Rate -->
+            <div class="survey-question">
+              <h4>3. 배운 지식이 실제 업무나 학습에 도움이 될 것 같나요?</h4>
+              <div class="radio-list">
+                <div class="radio-item">
+                  <input type="radio" name="q-helpful" id="hlp-yes" value="예" required>
+                  <label for="hlp-yes">예, 큰 도움이 될 것 같습니다.</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" name="q-helpful" id="hlp-maybe" value="보통">
+                  <label for="hlp-maybe">보통, 일반적인 지식 수준입니다.</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" name="q-helpful" id="hlp-no" value="아니오">
+                  <label for="hlp-no">아니오, 실무에 도움이 되지 않습니다.</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 4: Comments -->
+            <div class="survey-question">
+              <h4>4. 교육 및 강사님에 대한 건의사항이나 자유 의견을 작성해주세요.</h4>
+              <div class="form-group">
+                <textarea class="form-input" id="survey-comments" placeholder="여기에 작성해주세요 (선택 사항)..." rows="4"></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-submit-survey" style="width: 100%;">
+              설문지 제출하기
+            </button>
+          </form>
+
+          <!-- Survey Completed Screen -->
+          <div id="survey-submitted-completed" class="survey-completed-state" style="display: none;">
+            <div class="success-icon-container">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h3>오늘의 설문제출 완료!</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem;">
+              소중한 의견을 반영하여 더 나은 교육 환경을 만들어가겠습니다. 감사합니다.
+            </p>
+          </div>
+
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. ADMIN DASHBOARD VIEW -->
+    <section id="view-admin" class="view-section">
+      <div class="admin-container">
+        
+        <div class="admin-header">
+          <div>
+            <h1 class="gradient-text">관리자 대시보드</h1>
+            <p style="color:var(--text-secondary); font-size:0.9rem">교육생 관리 및 출결/설문 모니터링</p>
+          </div>
+          <div class="admin-tabs">
+            <button class="admin-tab-btn active" data-tab="panel-students">교육생 관리</button>
+            <button class="admin-tab-btn" data-tab="panel-attendance">출석부</button>
+            <button class="admin-tab-btn" data-tab="panel-surveys">설문 결과</button>
+            <button class="admin-tab-btn" data-tab="panel-config">구글시트 연동</button>
+          </div>
+        </div>
+
+        <!-- Admin Stats Panel -->
+        <div class="admin-stats-grid">
+          <div class="glass-panel stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            </div>
+            <div class="stat-info">
+              <p>총 등록 인원</p>
+              <h3 id="stat-total-students">0명</h3>
+            </div>
+          </div>
+          <div class="glass-panel stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="stat-info">
+              <p>오늘 출석 인원</p>
+              <h3 id="stat-today-attendance">0명</h3>
+            </div>
+          </div>
+          <div class="glass-panel stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm0 8H7v-2h10v2z"/></svg>
+            </div>
+            <div class="stat-info">
+              <p>설문 제출율</p>
+              <h3 id="stat-survey-count">0%</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL A: Students Management -->
+        <div id="panel-students" class="admin-panel active glass-panel">
+          <div class="panel-header-actions">
+            <h3>등록 교육생 명단</h3>
+            <div style="display:flex; gap:0.5rem">
+              <input type="text" class="form-input" id="input-new-birthdate" placeholder="생년월일 6자리 (예: 990101)" maxlength="6" style="width:200px; padding:0.5rem 0.8rem">
+              <button class="btn btn-primary btn-sm" id="btn-add-student">신규 추가</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>생년월일 (ID)</th>
+                  <th>비밀번호 상태</th>
+                  <th>등록일</th>
+                  <th>작업</th>
+                </tr>
+              </thead>
+              <tbody id="table-students-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL B: Attendance Registry -->
+        <div id="panel-attendance" class="admin-panel glass-panel">
+          <div class="panel-header-actions">
+            <h3>일자별 출석 대장</h3>
+            <div>
+              <input type="date" class="form-input" id="filter-attendance-date" style="width:200px; padding:0.5rem 0.8rem">
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>생년월일 (ID)</th>
+                  <th>출석 날짜</th>
+                  <th>출석 시간</th>
+                  <th>DB 동기화 시간</th>
+                </tr>
+              </thead>
+              <tbody id="table-attendance-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL C: Survey Results -->
+        <div id="panel-surveys" class="admin-panel glass-panel">
+          <div class="panel-header-actions">
+            <h3>피드백 설문 수집 목록</h3>
+            <div style="font-size:0.9rem; color:var(--text-secondary)" id="survey-aggregate-info">
+              평균 만족도: <span class="gradient-text" style="font-weight:700" id="avg-satisfaction-val">0.0</span> / 5.0
+            </div>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>생년월일 (ID)</th>
+                  <th>날짜</th>
+                  <th>만족도(Q1)</th>
+                  <th>난이도(Q2)</th>
+                  <th>도움(Q3)</th>
+                  <th>건의사항</th>
+                  <th>작성시간</th>
+                </tr>
+              </thead>
+              <tbody id="table-surveys-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="survey-stats-breakdown">
+            <div class="survey-stat-group">
+              <h4>만족도 분포 (Q1)</h4>
+              <div id="q1-distribution-bars">
+                <!-- Javascript inserts -->
+              </div>
+            </div>
+            <div class="survey-stat-group">
+              <h4>난이도 답변 (Q2)</h4>
+              <div id="q2-distribution-bars">
+                <!-- Javascript inserts -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL D: Google Sheet Link Configuration -->
+        <div id="panel-config" class="admin-panel glass-panel">
+          <div class="sync-setup-box">
+            <h3 style="margin-bottom:1rem">Google Sheet DB 연동 가이드</h3>
+            <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.6">
+              본 프로그램은 브라우저 로컬 데이터베이스(`localStorage`)를 기본으로 사용하며, 아래 과정을 통해 구글 시트와 연동하여 실시간 원격 DB를 구축할 수 있습니다.
+            </p>
+            
+            <ol class="step-list">
+              <li>
+                새로운 <strong>Google Spreadsheet</strong>를 생성합니다.
+              </li>
+              <li>
+                상단 메뉴에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 선택합니다.
+              </li>
+              <li>
+                프로젝트 폴더 내에 있는 <a href="google-apps-script.js" target="_blank" style="color:var(--accent-purple); font-weight:600">google-apps-script.js</a> 의 모든 코드를 복사하여 Apps Script 에디터에 붙여넣고 저장합니다.
+              </li>
+              <li>
+                우측 상단 <strong>배포 &gt; 새 배포</strong>를 클릭합니다.
+              </li>
+              <li>
+                유형 선택(톱니바퀴)에서 <strong>웹 앱</strong>을 지정하고, 액세스 권한을 <strong>"모든 사용자" (Anyone)</strong>로 설정한 후 배포합니다.
+              </li>
+              <li>
+                발급된 <strong>웹 앱 URL</strong>을 복사하여 아래에 입력하세요.
+              </li>
+            </ol>
+
+            <div class="form-group" style="margin-top:1.5rem">
+              <label for="input-sheet-url">구글 Apps Script 웹 앱 URL</label>
+              <div style="display:flex; gap:0.5rem">
+                <input type="url" class="form-input" id="input-sheet-url" placeholder="https://script.google.com/macros/s/.../exec">
+                <button class="btn btn-secondary" id="btn-test-sheet-conn" style="white-space:nowrap">연동 테스트</button>
+              </div>
+              <small id="sheet-conn-status-hint" style="margin-top:0.4rem; display:block; color:var(--text-muted)">
+                연동 상태: <span class="status-badge-indicator unlinked" id="sheet-conn-status-badge">미연동 (로컬 모드)</span>
+              </small>
+            </div>
+
+            <div style="display:flex; gap:1rem; margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--glass-border)">
+              <button class="btn btn-primary" id="btn-save-config">설정 저장</button>
+              <button class="btn btn-emerald" id="btn-sync-local-data" disabled>로컬 데이터를 구글 시트로 동기화</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== POPUP WINDOWS (MODALS) ==================== -->
+
+  <!-- A. STUDENT LOGIN POPUP -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal-content">
+      <button class="modal-close" data-close="modal-login">&times;</button>
+      <h2 style="margin-bottom:1.5rem; text-align:center" class="gradient-text">교육생 로그인</h2>
+      <form id="form-student-login">
+        <div class="form-group">
+          <label for="login-birthdate">생년월일 (ID)</label>
+          <input type="text" class="form-input" id="login-birthdate" placeholder="6자리 입력 (예: 990101)" required pattern="\d{6}" maxlength="6" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label for="login-password">비밀번호</label>
+          <input type="password" class="form-input" id="login-password" placeholder="초기 비밀번호 1234" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem">로그인</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- B. PASSWORD CHANGE POPUP -->
+  <div class="modal-overlay" id="modal-change-password">
+    <div class="modal-content">
+      <button class="modal-close" data-close="modal-change-password">&times;</button>
+      <h2 style="margin-bottom:1.5rem; text-align:center" class="gradient-text">비밀번호 변경</h2>
+      <form id="form-change-password">
+        <div class="form-group">
+          <label for="pw-current">현재 비밀번호</label>
+          <input type="password" class="form-input" id="pw-current" required>
+        </div>
+        <div class="form-group">
+          <label for="pw-new">신규 비밀번호</label>
+          <input type="password" class="form-input" id="pw-new" placeholder="최소 4자리" required minlength="4">
+        </div>
+        <div class="form-group">
+          <label for="pw-new-confirm">신규 비밀번호 확인</label>
+          <input type="password" class="form-input" id="pw-new-confirm" placeholder="동일하게 입력" required minlength="4">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem">비밀번호 변경 완료</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- C. SURVEY SUCCESS POPUP -->
+  <div class="modal-overlay" id="modal-survey-success">
+    <div class="modal-content" style="text-align:center; max-width:400px">
+      <div class="success-icon-container" style="margin:0 auto 1.5rem auto">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 class="gradient-text" style="margin-bottom:0.8rem">제출이 완료되었습니다!</h2>
+      <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.5; margin-bottom:1.5rem">
+        설문 작성이 성공적으로 완료되었습니다.<br>소중한 피드백 대단히 감사합니다.
+      </p>
+      <button class="btn btn-primary btn-sm" id="btn-close-survey-success" style="width:100%">확인</button>
+    </div>
+  </div>
+
+  <!-- D. ADMIN AUTHENTICATION POPUP -->
+  <div class="modal-overlay" id="modal-admin-auth">
+    <div class="modal-content" style="max-width:400px">
+      <button class="modal-close" data-close="modal-admin-auth">&times;</button>
+      <h2 style="margin-bottom:1.5rem; text-align:center" class="gradient-text">관리자 인증</h2>
+      <form id="form-admin-auth">
+        <div class="form-group">
+          <label for="admin-login-password">관리자 암호</label>
+          <input type="password" class="form-input" id="admin-login-password" placeholder="초기 암호 admin1234" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem">인증하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Toast Alerts Containers -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JS Dependencies -->
+  <script src="js/database.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
